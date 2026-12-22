@@ -382,20 +382,40 @@ class DashboardRepository
         ];
     }
 
-    public function getWasteLoss(Carbon $startDate, Carbon $endDate): float
+    public function getWasteLoss(Carbon $startDate, Carbon $endDate, ?int $categoryId = null): float
     {
-        return (float) DB::table('inventory_waste_logs')
-            ->whereBetween('logged_at', [$startDate, $endDate])
-            ->sum('total_loss');
+        $query = DB::table('inventory_waste_logs')
+            ->whereBetween('logged_at', [$startDate, $endDate]);
+
+        if ($categoryId) {
+            $query->whereIn('inventory_id', function ($sub) use ($categoryId) {
+                $sub->select('inventory_id')
+                    ->from('product_inventory')
+                    ->join('products', 'product_inventory.product_id', '=', 'products.id')
+                    ->where('products.category_id', $categoryId);
+            });
+        }
+
+        return (float) $query->sum('total_loss');
     }
 
-    public function getOpnameLoss(Carbon $startDate, Carbon $endDate): float
+    public function getOpnameLoss(Carbon $startDate, Carbon $endDate, ?int $categoryId = null): float
     {
         // Sum only negative adjustments (representing shrinkage/loss) as a positive cost value
-        $val = DB::table('stock_opnames')
+        $query = DB::table('stock_opnames')
             ->whereBetween('adjusted_at', [$startDate, $endDate])
-            ->where('total_adjustment_value', '<', 0)
-            ->sum('total_adjustment_value');
+            ->where('total_adjustment_value', '<', 0);
+
+        if ($categoryId) {
+            $query->whereIn('inventory_id', function ($sub) use ($categoryId) {
+                $sub->select('inventory_id')
+                    ->from('product_inventory')
+                    ->join('products', 'product_inventory.product_id', '=', 'products.id')
+                    ->where('products.category_id', $categoryId);
+            });
+        }
+
+        $val = $query->sum('total_adjustment_value');
 
         return abs((float) $val);
     }

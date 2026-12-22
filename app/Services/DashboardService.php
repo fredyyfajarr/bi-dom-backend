@@ -87,8 +87,8 @@ class DashboardService
 
         $profitMargin = $revenue > 0 ? ($netProfit / $revenue) * 100 : 0;
 
-        $wasteLoss = $this->repo->getWasteLoss($startDate, $endDate);
-        $opnameLoss = $this->repo->getOpnameLoss($startDate, $endDate);
+        $wasteLoss = $this->repo->getWasteLoss($startDate, $endDate, $categoryId);
+        $opnameLoss = $this->repo->getOpnameLoss($startDate, $endDate, $categoryId);
         $actualNetProfit = $netProfit - $wasteLoss - $opnameLoss;
         $actualProfitMargin = $revenue > 0 ? ($actualNetProfit / $revenue) * 100 : 0;
 

@@ -113,14 +113,31 @@ class ReportRepository
             ->limit(5)
             ->get();
 
-        $wasteLoss = (float) DB::table('inventory_waste_logs')
-            ->whereBetween('logged_at', [$startDate, $endDate])
-            ->sum('total_loss');
+        $wasteQuery = DB::table('inventory_waste_logs')
+            ->whereBetween('logged_at', [$startDate, $endDate]);
 
-        $opnameLossVal = DB::table('stock_opnames')
+        $opnameQuery = DB::table('stock_opnames')
             ->whereBetween('adjusted_at', [$startDate, $endDate])
-            ->where('total_adjustment_value', '<', 0)
-            ->sum('total_adjustment_value');
+            ->where('total_adjustment_value', '<', 0);
+
+        if ($categoryId) {
+            $wasteQuery->whereIn('inventory_id', function ($sub) use ($categoryId) {
+                $sub->select('inventory_id')
+                    ->from('product_inventory')
+                    ->join('products', 'product_inventory.product_id', '=', 'products.id')
+                    ->where('products.category_id', $categoryId);
+            });
+
+            $opnameQuery->whereIn('inventory_id', function ($sub) use ($categoryId) {
+                $sub->select('inventory_id')
+                    ->from('product_inventory')
+                    ->join('products', 'product_inventory.product_id', '=', 'products.id')
+                    ->where('products.category_id', $categoryId);
+            });
+        }
+
+        $wasteLoss = (float) $wasteQuery->sum('total_loss');
+        $opnameLossVal = $opnameQuery->sum('total_adjustment_value');
         $opnameLoss = abs((float) $opnameLossVal);
 
         $actualNetProfit = $netProfit - $wasteLoss - $opnameLoss;

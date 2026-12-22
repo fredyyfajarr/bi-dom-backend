@@ -49,7 +49,11 @@ class InvoiceService
         $sortDir = strtolower($sortDir) === 'asc' ? 'asc' : 'desc';
 
         if ($sortBy === 'total_amount') {
-            $query->orderByRaw("total_amount {$sortDir}");
+            if ($sortDir === 'asc') {
+                $query->orderByRaw("total_amount ASC");
+            } else {
+                $query->orderByRaw("total_amount DESC");
+            }
         } else {
             $sortBy = $sortBy === 'created_at' ? 'trx_date' : $sortBy;
             $query->orderBy('transactions.'.$sortBy, $sortDir);

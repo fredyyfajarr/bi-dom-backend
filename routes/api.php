@@ -46,6 +46,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/{id}', [InvoiceController::class, 'show']);
         });
 
+        // MODULE: STOCK ADJUSTMENT & WASTE (Bisa diakses Kasir & Manager)
+        Route::prefix('inventory')->group(function () {
+            Route::get('/list', [InventoryController::class, 'getInventoryList']);
+            Route::get('/waste', [WasteController::class, 'index']);
+            Route::post('/waste', [WasteController::class, 'store']);
+        });
+
 
         // -----------------------------------------------------
         // AREA VIP: HANYA BISA DIAKSES MANAGER
@@ -72,14 +79,11 @@ Route::prefix('v1')->group(function () {
                 Route::get('/peak-hour-detail', [DashboardController::class, 'getPeakHourDetail']);
             });
 
-            // MODULE: INVENTORY (SMA & Stock)
+            // MODULE: INVENTORY MANAGEMENT (Khusus Manager)
             Route::prefix('inventory')->group(function () {
                 Route::get('/alerts', [InventoryController::class, 'getAlerts']);
-                Route::get('/list', [InventoryController::class, 'getInventoryList']);
                 Route::post('/update-stock', [InventoryController::class, 'updateStock']);
                 Route::post('/items', [InventoryController::class, 'store']);
-                Route::get('/waste', [WasteController::class, 'index']);
-                Route::post('/waste', [WasteController::class, 'store']);
                 Route::get('/opname', [StockOpnameController::class, 'index']);
                 Route::post('/opname', [StockOpnameController::class, 'store']);
             });
